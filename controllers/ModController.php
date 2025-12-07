@@ -104,12 +104,21 @@ class ModController {
             mkdir(UPLOAD_DIR . '/screenshots', 0755, true);
         }
 
-        // Загружаем архив
         $fileName = time() . '_' . basename($file['name']);
-        if (!move_uploaded_file($file['tmp_name'], UPLOAD_DIR . '/mods/' . $fileName)) {
-            $_SESSION['error'] = 'Ошибка загрузки файла';
-            header('Location: /mods/create');
-            exit;
+        $destination = UPLOAD_DIR . '/mods/' . $fileName;
+        
+        if (is_uploaded_file($file['tmp_name'])) {
+            if (!move_uploaded_file($file['tmp_name'], $destination)) {
+                $_SESSION['error'] = 'Ошибка загрузки файла';
+                header('Location: /mods/create');
+                exit;
+            }
+        } else {
+            if (!copy($file['tmp_name'], $destination)) {
+                $_SESSION['error'] = 'Ошибка загрузки файла';
+                header('Location: /mods/create');
+                exit;
+            }
         }
 
         // Создаем публикацию

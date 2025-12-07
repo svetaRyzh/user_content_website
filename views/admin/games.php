@@ -3,7 +3,7 @@
 <div class="admin-games">
     <div class="admin-form-section">
         <h2>Добавить игру</h2>
-        <form method="POST" action="/admin/games/create" class="form">
+        <form method="POST" action="/admin/games/create" class="form" accept-charset="UTF-8">
             <div class="form-group">
                 <input type="text" name="title" placeholder="Название игры" required maxlength="255">
             </div>
@@ -24,7 +24,7 @@
                     <div class="game-item">
                         <h3><?= htmlspecialchars($game['title']) ?></h3>
                         <?php if (!empty($game['description'])): ?>
-                            <p><?= htmlspecialchars($game['description']) ?></p>
+                            <p><?= htmlspecialchars($game['description'], ENT_QUOTES, 'UTF-8') ?></p>
                         <?php endif; ?>
                         <a href="/admin/games/delete?id=<?= $game['id'] ?>" class="btn btn-sm btn-danger" onclick="return confirm('Удалить игру?')">Удалить</a>
                     </div>

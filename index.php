@@ -127,8 +127,6 @@ $full_route_map = [
     'admin/games' => ['AdminController', 'games'],
     'admin/games/create' => ['AdminController', 'gamesCreate'],
     'admin/games/delete' => ['AdminController', 'gamesDelete'],
-    'admin/users' => ['AdminController', 'users'],
-    'admin/users/update-role' => ['AdminController', 'usersUpdateRole'],
 ];
 
 // Проверяем полный маршрут (например, mods/create)

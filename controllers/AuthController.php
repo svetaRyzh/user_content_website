@@ -34,11 +34,9 @@ class AuthController {
         $_SESSION['user'] = $user;
         $_SESSION['success'] = 'Добро пожаловать, ' . $user['username'] . '!';
 
-        // Если выбрано "Запомнить меня", создаем токен
         if ($remember_me) {
             $token = User::createRememberToken($user['id']);
-            // Устанавливаем cookie на 30 дней
-            setcookie('remember_token', $token, time() + (30 * 24 * 60 * 60), '/', '', false, true); // httpOnly для безопасности
+            setcookie('remember_token', $token, time() + (30 * 24 * 60 * 60), '/', '', false, true);
         }
 
         header('Location: /mods');
@@ -82,18 +80,30 @@ class AuthController {
     }
 
     public function logout() {
-        // Удаляем токен remember me если есть
+        // Проверяем, запущена ли сессия
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+        
+        $userId = !empty($_SESSION['user']['id']) ? $_SESSION['user']['id'] : null;
+        
         if (isset($_COOKIE['remember_token'])) {
             User::deleteRememberToken($_COOKIE['remember_token']);
             setcookie('remember_token', '', time() - 3600, '/', '', false, true);
         }
 
-        // Удаляем все токены пользователя
-        if (!empty($_SESSION['user']['id'])) {
-            User::deleteAllRememberTokens($_SESSION['user']['id']);
+        if ($userId) {
+            User::deleteAllRememberTokens($userId);
         }
 
-        session_destroy();
+        // Очищаем данные сессии
+        $_SESSION = [];
+        
+        // Уничтожаем сессию только если она активна
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_destroy();
+        }
+        
         header('Location: /');
         exit;
     }

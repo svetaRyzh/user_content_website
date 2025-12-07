@@ -13,12 +13,19 @@ class Database {
         }
         
         try {
-            $this->pdo = new PDO("mysql:host=" . DB_HOST . ";dbname=" . DB_NAME . ";charset=utf8mb4", DB_USER, DB_PASS);
-            $this->pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-            $this->pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
-            // Устанавливаем кодировку для соединения
+            $dsn = "mysql:host=" . DB_HOST . ";dbname=" . DB_NAME . ";charset=utf8mb4";
+            $options = [
+                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                PDO::MYSQL_ATTR_INIT_COMMAND => "SET NAMES 'utf8mb4' COLLATE 'utf8mb4_unicode_ci'"
+            ];
+            $this->pdo = new PDO($dsn, DB_USER, DB_PASS, $options);
+            // Дополнительно устанавливаем кодировку для соединения
             $this->pdo->exec("SET NAMES 'utf8mb4' COLLATE 'utf8mb4_unicode_ci'");
             $this->pdo->exec("SET CHARACTER SET utf8mb4");
+            $this->pdo->exec("SET character_set_connection = utf8mb4");
+            $this->pdo->exec("SET character_set_results = utf8mb4");
+            $this->pdo->exec("SET collation_connection = utf8mb4_unicode_ci");
         } catch (PDOException $e) {
             die('Ошибка подключения к базе данных: ' . $e->getMessage() . 
                 '<br>Проверьте настройки в config.php и убедитесь, что база данных создана.');

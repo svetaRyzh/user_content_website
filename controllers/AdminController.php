@@ -156,42 +156,5 @@ class AdminController {
         exit;
     }
 
-    public function users() {
-        $this->checkModerator();
-        $users = Database::getInstance()
-            ->query("SELECT id, email, username, role, created_at FROM users ORDER BY created_at DESC")
-            ->fetchAll(PDO::FETCH_ASSOC);
-        require __DIR__ . '/../views/admin/users.php';
-    }
-
-    public function usersUpdateRole() {
-        $this->checkModerator();
-        $user_id = $_POST['user_id'] ?? null;
-        $role = $_POST['role'] ?? null;
-
-        if (!$user_id || !$role) {
-            $_SESSION['error'] = 'Неверные параметры';
-            header('Location: /admin/users');
-            exit;
-        }
-
-        if (!in_array($role, ['guest', 'author', 'moderator'])) {
-            $_SESSION['error'] = 'Неверная роль';
-            header('Location: /admin/users');
-            exit;
-        }
-
-        // Нельзя изменить роль самому себе
-        if ($user_id == $_SESSION['user']['id']) {
-            $_SESSION['error'] = 'Нельзя изменить свою собственную роль';
-            header('Location: /admin/users');
-            exit;
-        }
-
-        User::updateRole($user_id, $role);
-        $_SESSION['success'] = 'Роль пользователя обновлена';
-        header('Location: /admin/users');
-        exit;
-    }
 } 
 ?>

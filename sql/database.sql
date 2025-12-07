@@ -1,6 +1,23 @@
--- Создание базы данных
+-- Установка кодировки для сессии MySQL (критически важно!)
+SET NAMES 'utf8mb4' COLLATE 'utf8mb4_unicode_ci';
+SET CHARACTER SET utf8mb4;
+SET character_set_connection = utf8mb4;
+SET character_set_results = utf8mb4;
+SET collation_connection = utf8mb4_unicode_ci;
+
+-- Создание базы данных с правильной кодировкой
 CREATE DATABASE IF NOT EXISTS mods_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE mods_db;
+
+-- Повторная установка кодировки после USE
+SET NAMES 'utf8mb4' COLLATE 'utf8mb4_unicode_ci';
+SET CHARACTER SET utf8mb4;
+SET character_set_connection = utf8mb4;
+SET character_set_results = utf8mb4;
+SET collation_connection = utf8mb4_unicode_ci;
+
+-- Конвертация базы данных в utf8mb4 (если уже существует)
+ALTER DATABASE mods_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- Таблица пользователей
 CREATE TABLE IF NOT EXISTS users (
@@ -13,6 +30,9 @@ CREATE TABLE IF NOT EXISTS users (
     INDEX idx_email (email)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Конвертация таблицы users в utf8mb4 (если уже существует)
+ALTER TABLE users CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
 -- Таблица игр
 CREATE TABLE IF NOT EXISTS games (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -22,6 +42,9 @@ CREATE TABLE IF NOT EXISTS games (
     INDEX idx_title (title)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Конвертация таблицы games в utf8mb4 (если уже существует)
+ALTER TABLE games CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
 -- Таблица тегов
 CREATE TABLE IF NOT EXISTS tags (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -29,6 +52,9 @@ CREATE TABLE IF NOT EXISTS tags (
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_name (name)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Конвертация таблицы tags в utf8mb4 (если уже существует)
+ALTER TABLE tags CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- Таблица публикаций (модов)
 CREATE TABLE IF NOT EXISTS mods (
@@ -50,6 +76,9 @@ CREATE TABLE IF NOT EXISTS mods (
     INDEX idx_created_at (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Конвертация таблицы mods в utf8mb4 (если уже существует)
+ALTER TABLE mods CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
 -- Таблица связи модов и тегов
 CREATE TABLE IF NOT EXISTS mod_tags (
     mod_id INT NOT NULL,
@@ -58,6 +87,9 @@ CREATE TABLE IF NOT EXISTS mod_tags (
     FOREIGN KEY (mod_id) REFERENCES mods(id) ON DELETE CASCADE,
     FOREIGN KEY (tag_id) REFERENCES tags(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Конвертация таблицы mod_tags в utf8mb4 (если уже существует)
+ALTER TABLE mod_tags CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- Таблица скриншотов
 CREATE TABLE IF NOT EXISTS screenshots (
@@ -68,6 +100,9 @@ CREATE TABLE IF NOT EXISTS screenshots (
     FOREIGN KEY (mod_id) REFERENCES mods(id) ON DELETE CASCADE,
     INDEX idx_mod_id (mod_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Конвертация таблицы screenshots в utf8mb4 (если уже существует)
+ALTER TABLE screenshots CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
 -- Таблица комментариев
 CREATE TABLE IF NOT EXISTS comments (
@@ -82,6 +117,9 @@ CREATE TABLE IF NOT EXISTS comments (
     INDEX idx_created_at (created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Конвертация таблицы comments в utf8mb4 (если уже существует)
+ALTER TABLE comments CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
 -- Таблица рейтингов
 CREATE TABLE IF NOT EXISTS ratings (
     id INT AUTO_INCREMENT PRIMARY KEY,
@@ -95,15 +133,25 @@ CREATE TABLE IF NOT EXISTS ratings (
     INDEX idx_mod_id (mod_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- Вставка тестовых данных
+-- Конвертация таблицы ratings в utf8mb4 (если уже существует)
+ALTER TABLE ratings CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- Удаление старых данных перед вставкой (если существуют)
+DELETE FROM games WHERE title IN ('Minecraft', 'The Elder Scrolls V: Skyrim', 'Grand Theft Auto V', 'Fallout 4');
+
+-- Вставка тестовых данных (с правильной кодировкой UTF-8)
 INSERT INTO games (title, description) VALUES
 ('Minecraft', 'Популярная игра про строительство и выживание'),
 ('The Elder Scrolls V: Skyrim', 'Ролевая игра в фэнтезийном мире'),
 ('Grand Theft Auto V', 'Открытый мир с криминальным сюжетом'),
-('Fallout 4', 'Постапокалиптическая ролевая игра');
+('Fallout 4', 'Постапокалиптическая ролевая игра')
+ON DUPLICATE KEY UPDATE description = VALUES(description);
+
+-- Удаление старых тегов перед вставкой (если существуют)
+DELETE FROM tags WHERE name IN ('Графика', 'Геймплей', 'Персонажи', 'Оружие', 'Транспорт', 'Интерфейс', 'Звук', 'Сюжет');
 
 -- Вставка тегов (правильная кодировка UTF-8)
-INSERT INTO tags (name) VALUES
+INSERT IGNORE INTO tags (name) VALUES
 ('Графика'),
 ('Геймплей'),
 ('Персонажи'),
@@ -126,7 +174,14 @@ CREATE TABLE IF NOT EXISTS remember_tokens (
     INDEX idx_expires_at (expires_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Конвертация таблицы remember_tokens в utf8mb4 (если уже существует)
+ALTER TABLE remember_tokens CONVERT TO CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- Удаление старого администратора перед вставкой (если существует)
+DELETE FROM users WHERE email = 'admin@example.com';
+
 -- Создание тестового модератора (пароль: admin123)
 INSERT INTO users (email, password, username, role) VALUES
-('admin@example.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Администратор', 'moderator');
+('admin@example.com', '$2y$10$IswA0OBxhLI6OERbvlELXuRAcf34OGvGuu2rsP5Xa765yC2u6zAP.', 'Администратор', 'moderator')
+ON DUPLICATE KEY UPDATE username = 'Администратор';
 

@@ -153,7 +153,7 @@ class Mod {
         return Database::getInstance()->query(
             "SELECT c.*, u.username FROM comments c
              JOIN users u ON u.id = c.user_id
-             WHERE mod_id = ? ORDER BY created_at DESC",
+             WHERE mod_id = ? ORDER BY created_at DESC, c.id DESC",
             [$mod_id]
         )->fetchAll(PDO::FETCH_ASSOC);
     }
@@ -207,7 +207,7 @@ class Mod {
         return Database::getInstance()
             ->query("SELECT m.*, g.title AS game_name FROM mods m
                      JOIN games g ON g.id = m.game_id
-                     WHERE m.user_id = ? ORDER BY m.created_at DESC", [$user_id])
+                     WHERE m.user_id = ? ORDER BY m.created_at DESC, m.id DESC", [$user_id])
             ->fetchAll(PDO::FETCH_ASSOC);
     }
 } 
