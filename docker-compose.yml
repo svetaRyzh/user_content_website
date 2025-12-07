@@ -1,0 +1,64 @@
+version: '3.8'
+
+services:
+  nginx:
+    image: nginx:alpine
+    container_name: mods_nginx
+    ports:
+      - "80:80"
+    volumes:
+      - ./:/var/www/html
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf
+    depends_on:
+      - php
+    networks:
+      - mods_network
+    restart: unless-stopped
+
+  php:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: mods_php
+    volumes:
+      - ./:/var/www/html
+    working_dir: /var/www/html
+    environment:
+      - DB_HOST=mysql
+      - DB_NAME=mods_db
+      - DB_USER=root
+      - DB_PASS=rootpassword
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - mods_network
+    restart: unless-stopped
+
+  mysql:
+    image: mysql:8.0
+    container_name: mods_mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: mods_db
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./sql/database.sql:/docker-entrypoint-initdb.d/database.sql
+    ports:
+      - "3306:3306"
+    networks:
+      - mods_network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-prootpassword"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  mysql_data:
+
+networks:
+  mods_network:
+    driver: bridge
+

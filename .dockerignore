@@ -1,0 +1,44 @@
+# Git
+.git
+.gitignore
+
+# Загруженные файлы
+uploads/*
+!uploads/.gitkeep
+
+# Временные файлы
+*.log
+*.tmp
+*.temp
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Node modules (если будут)
+node_modules
+
+# Docker
+docker-compose.yml
+Dockerfile
+.dockerignore
+
+# Tests
+tests/
+phpunit.xml
+coverage/
+
+# Документация (опционально)
+*.md
+!README.md
+
+# Диагностические файлы
+phpinfo.php
+check_driver.php
+

@@ -1,0 +1,36 @@
+# Загруженные файлы
+/uploads/*
+!/uploads/.gitkeep
+
+# Конфигурация
+config.local.php
+.env
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Логи
+*.log
+
+# Временные файлы
+*.tmp
+*.temp
+
+# Composer
+/vendor/
+
+# Tests
+/coverage/
+.phpunit.result.cache
+
+# Node modules (если будут использоваться)
+node_modules/
+
